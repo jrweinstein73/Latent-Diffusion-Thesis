@@ -1,0 +1,72 @@
+# =============================================================================
+# Experiment 1A: are homograph senses linearly recoverable from COSMOS latents?
+# Every setting lives here. Relative paths are resolved against THIS file's
+# folder (<repo>/experiments/exp1a/), never against the working directory.
+# =============================================================================
+
+paths:
+  repo_root: ../..
+  cosmos_tools: /Users/jackweinstein/Downloads/SeniorThesis/Latent-Diffusion-Thesis/cosmos_tools  # folder that holds cosmos_api.py
+  data_file: /Users/jackweinstein/Downloads/SeniorThesis/Latent-Diffusion-Thesis/data_generation/dataset_raw/Dataset_v2.jsonl   # <-- SET THIS to your dataset file name
+  results_dir: results
+
+seed: 0          # master seed; every random step derives its own seed from it
+
+# ---------------------------------------------------------------- 01_encode --
+encode:
+  batch_size: 32
+  mask_token: "[MASK]"          # replaces the homograph's char_span for the ablation
+  check_wrapper_token_index: true   # cross-check our span->token logic against cm.token_index
+  warn_if_span_text_differs: true   # log rows where text[span] != homograph (case-insensitive)
+
+# -------------------------------------------------------------- 02_features --
+features:
+  pca_dim: 256
+  svd_method: exact             # exact (np.linalg.svd) | randomized (sklearn, faster)
+
+# ---------------------------------------------------------- probes / 03 ------
+words:
+  min_minority_sense: 20        # smaller sense below this -> no per-word probe, pair probe only
+  watch_words: [plant]          # printed explicitly so you can see which group they land in
+  force_pair_only: []           # words to send to the pair-only group regardless of counts
+  exclude: []                   # words to drop from everything
+
+cv:
+  splitter: stratified_group    # stratified_group (StratifiedGroupKFold) | group (GroupKFold)
+  outer_folds: 5
+  inner_folds: 3                # nested CV for choosing C, also grouped by article
+  C_grid: [0.0001, 0.001, 0.01, 0.1, 1.0, 10.0]   # features have overall RMS 1; larger C ~ unregularised
+  fallback_C: 1.0               # used only when the inner split is impossible (too few articles)
+  max_iter: 1000
+  scaling: global               # global (centre + one overall scale; keeps geometry) | zscore | none
+                                # zscore whitens PCA features and hurt recovery in tests; see probes.scale_features
+
+control:
+  enabled: true
+  n_repeats: 3                  # random article->label assignments, averaged
+  ungrouped_diagnostic: true    # extra column: control task scored with ordinary (non-grouped) CV
+
+balanced_check:
+  enabled: true
+  n_repeats: 5                  # independent 50/50 downsamples per word, averaged
+
+representations:
+  per_word: [cosmos_full, cosmos_ablated, bert_token, bert_mean, bert_mean_ablated]
+  slots: true                   # also probe each of the 16 latent slots alone (1a_slots.csv)
+  slot_control: true            # run the control task for slots too
+  slot_control_repeats: 1       # control repeats for slots (no ungrouped diagnostic for slots)
+
+pair_probe:
+  representations: [cosmos_full, cosmos_ablated, bert_token, bert_mean, bert_mean_ablated]
+  max_per_sense: 150            # cap sentences per sense before pairing
+  pairs_per_type: 200           # target pairs per word for EACH type (same-sense, different-sense)
+  exclude_same_article: true    # never pair two sentences from the same article
+  inner_folds: 4                # C chosen by leave-words-out CV on the training words
+
+runtime:
+  n_jobs: -1                    # parallel jobs for probes (-1 = all cores)
+
+# -------------------------------------------------------------- 04_figures --
+figures:
+  bootstrap_resamples: 10000
+  ci: 0.95

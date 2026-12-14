@@ -22,10 +22,10 @@ import get_wikiWords  # the extraction script
 # ---------------------------------------------------------------------------
 # SETTINGS (to edit)
 # ---------------------------------------------------------------------------
-CONFIG_FILE  = "word_dict.json"        # contains a mix of CoarseWSD-20 words and custom homograph labels
+CONFIG_FILE  = "Fixed4.json"        # contains a mix of CoarseWSD-20 words and custom homograph labels
 CONTACT      = "jweinstei1@haverford.edu"  # email or project URL for Wikipedia
 OUT_PREFIX   = "[DATASET]"           # output files start with this name
-MAX_ARTICLES = 1000                 # arbitrary cap to start
+MAX_ARTICLES = 5000                 # arbitrary cap to start
 PER_SENSE    = 10                   # sentences sampled per sense, 2 senses per word
 LOWERCASE    = False                # True only if COSMOS's BERT were uncased, but it's cased
 
@@ -58,6 +58,6 @@ with open(f"{OUT_PREFIX}_sampled.jsonl") as f:
         row = json.loads(line)
         start, end = row["char_span"]
         text = row["text"]
-        # Show the homograph in [brackets] so you can check the span is right.
+        # Show the homograph in [brackets] to check the span is right.
         marked = text[:start] + "*[" + text[start:end] + "]*" + text[end:]
         print(f"{row['sense_id']:15s} {marked}")

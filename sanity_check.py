@@ -22,7 +22,7 @@ from collections import defaultdict
 
 import torch
 
-from cosmos_api import Cosmos
+from cosmos_tools.cosmos_api import Cosmos
 
 
 def norm(s):

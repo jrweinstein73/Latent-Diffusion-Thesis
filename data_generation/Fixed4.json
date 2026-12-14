@@ -1,0 +1,18 @@
+{
+  "plant": {
+    "plant_organism": "Plant",
+    "plant_power": ["Power station", "Nuclear power plant", "Factory", "Chemical plant"]
+  },
+  "club": {
+    "club_nightclub": ["Nightclub", "Discothèque"],
+    "club_weapon": "Club (weapon)"
+  },
+  "chair": {
+    "chair_seat": "Chair",
+    "chair_officer": "Chairperson"
+  },
+  "date": {
+    "date_fruit": "Date palm",
+    "date_calendar": "Calendar date"
+  }
+}

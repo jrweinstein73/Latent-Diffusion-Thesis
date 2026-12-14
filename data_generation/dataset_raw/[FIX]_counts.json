@@ -1,0 +1,21 @@
+{
+  "note": "Counts reflect --max-articles caps; not a true sense-frequency estimate for heavily linked senses.",
+  "counts": {
+    "plant": {
+      "plant_organism": 178,
+      "plant_power": 33
+    },
+    "club": {
+      "club_nightclub": 189,
+      "club_weapon": 102
+    },
+    "chair": {
+      "chair_seat": 85,
+      "chair_officer": 113
+    },
+    "date": {
+      "date_fruit": 96,
+      "date_calendar": 18
+    }
+  }
+}
